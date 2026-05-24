@@ -1,11 +1,14 @@
 package br.com.zenon;
 
+import java.util.List;
+
 import br.com.zenon.fraud.adapter.file.FileIOCsvReaderAdapter;
+import br.com.zenon.fraud.adapter.handler.StdErrErrorHandler;
 import br.com.zenon.fraud.adapter.mapper.TransactionMapper;
 import br.com.zenon.fraud.domain.mapper.Mapper;
 import br.com.zenon.fraud.domain.model.Transaction;
-import br.com.zenon.fraud.port.in.TransactionLoadInPort;
 import br.com.zenon.fraud.port.out.DataReaderOutPort;
+import br.com.zenon.fraud.port.out.ErrorHandlerOutPort;
 import br.com.zenon.fraud.usecase.TransactionIngestor;
 
 public class Main {
@@ -14,13 +17,14 @@ public class Main {
 
 	static void main() {
 
-		Mapper<String[], Transaction> transactionMapper = new TransactionMapper();
-		DataReaderOutPort<Transaction> fileIOCsvReader = new FileIOCsvReaderAdapter<>(
-				"data/PS_20174392719_1491204439457_log.csv", transactionMapper);
-		TransactionLoadInPort transactionIngestor = new TransactionIngestor(fileIOCsvReader);
+		Mapper<String[], Transaction> mapper = new TransactionMapper();
 
-		var transactions = transactionIngestor.ingest(LOAD_TRANSACTION_LIMIT);
+		DataReaderOutPort<String[]> reader = new FileIOCsvReaderAdapter("data/paysim_with_bad_data.csv");
+		ErrorHandlerOutPort<String[]> errorHandler = new StdErrErrorHandler();
+		var ingestor = new TransactionIngestor(reader, mapper, errorHandler);
 
-		transactions.stream().limit(10).forEach(IO::println);
+		List<Transaction> transactions = ingestor.ingest(LOAD_TRANSACTION_LIMIT);
+		IO.println(transactions.size());
+		transactions.forEach(IO::println);
 	}
 }

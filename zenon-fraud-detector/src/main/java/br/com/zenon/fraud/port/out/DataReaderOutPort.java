@@ -2,9 +2,11 @@ package br.com.zenon.fraud.port.out;
 
 import java.util.List;
 
-public interface DataReaderOutPort<T> {
+import br.com.zenon.fraud.domain.exception.DataReaderException;
 
-	List<T> read();
+public interface DataReaderOutPort<R> {
 
-	List<T> read(int limit);
+	List<R> read() throws DataReaderException;
+
+	List<R> read(int limit) throws DataReaderException;
 }
