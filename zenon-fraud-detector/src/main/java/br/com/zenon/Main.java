@@ -1,24 +1,26 @@
 package br.com.zenon;
 
-import java.math.BigDecimal;
-
-import br.com.zenon.fraud.Customer;
-import br.com.zenon.fraud.Transaction;
-import br.com.zenon.fraud.TransactionTypeEnum;
+import br.com.zenon.fraud.adapter.file.FileIOCsvReaderAdapter;
+import br.com.zenon.fraud.adapter.mapper.TransactionMapper;
+import br.com.zenon.fraud.domain.mapper.Mapper;
+import br.com.zenon.fraud.domain.model.Transaction;
+import br.com.zenon.fraud.port.in.TransactionLoadInPort;
+import br.com.zenon.fraud.port.out.DataReaderOutPort;
+import br.com.zenon.fraud.usecase.TransactionIngestor;
 
 public class Main {
+
+	private static final int LOAD_TRANSACTION_LIMIT = 1000;
+
 	static void main() {
 
-		Transaction t1 = new Transaction(1, TransactionTypeEnum.PAYMENT, BigDecimal.valueOf(9839.64),
-				new Customer("C1231006815", BigDecimal.valueOf(170136.0), BigDecimal.valueOf(160296.36)),
-				new Customer("M1979787155", BigDecimal.ZERO, BigDecimal.ZERO), Boolean.FALSE, Boolean.FALSE);
+		Mapper<String[], Transaction> transactionMapper = new TransactionMapper();
+		DataReaderOutPort<Transaction> fileIOCsvReader = new FileIOCsvReaderAdapter<>(
+				"data/PS_20174392719_1491204439457_log.csv", transactionMapper);
+		TransactionLoadInPort transactionIngestor = new TransactionIngestor(fileIOCsvReader);
 
-		Transaction t2 = new Transaction(743, TransactionTypeEnum.CASH_OUT, BigDecimal.valueOf(850002.52),
-				new Customer("C1280323807", BigDecimal.valueOf(850002.52), BigDecimal.ZERO),
-				new Customer("C873221189", BigDecimal.valueOf(6510099.11), BigDecimal.valueOf(7360101.63)),
-				Boolean.TRUE, Boolean.FALSE);
+		var transactions = transactionIngestor.ingest(LOAD_TRANSACTION_LIMIT);
 
-		IO.println(t1);
-		IO.println(t2);
+		transactions.stream().limit(10).forEach(IO::println);
 	}
 }
