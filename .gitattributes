@@ -1,0 +1,60 @@
+# Auto detect text files and normalize line endings to LF
+* text=auto
+
+# Source code
+*.java text eol=lf
+*.kt text eol=lf
+*.scala text eol=lf
+*.groovy text eol=lf
+
+# Configuration files
+*.xml text eol=lf
+*.properties text eol=lf
+*.gradle text eol=lf
+*.maven text eol=lf
+pom.xml text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
+
+# Documentation
+*.md text eol=lf
+*.txt text eol=lf
+*.rst text eol=lf
+LICENSE* text eol=lf
+CHANGELOG* text eol=lf
+
+# Shell scripts
+*.sh text eol=lf
+*.bash text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.exe binary
+
+# Build files
+Makefile text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf
+.editorconfig text eol=lf
+
+# Binary files
+*.jar binary
+*.class binary
+*.zip binary
+*.tar binary
+*.gz binary
+*.rar binary
+*.7z binary
+*.o binary
+*.so binary
+*.exe binary
+*.dll binary
+
+# Images
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.svg binary
