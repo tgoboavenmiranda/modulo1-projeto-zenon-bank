@@ -10,6 +10,10 @@ import br.com.zenon.fraud.domain.model.TransactionTypeEnum;
 
 public class TransactionMapper implements Mapper<String[], Transaction> {
 
+	private static Boolean parseBinaryFlag(String value) {
+		return "1".equals(value);
+	}
+
 	@Override
 	public Transaction map(String[] input) throws MappingException {
 		try {
@@ -22,8 +26,8 @@ public class TransactionMapper implements Mapper<String[], Transaction> {
 
 			Customer destination = new Customer(input[6], new BigDecimal(input[7]), new BigDecimal(input[8]));
 
-			Boolean isFraud = Boolean.parseBoolean(input[9]);
-			Boolean isFlaggedFraud = Boolean.parseBoolean(input[10]);
+			Boolean isFraud = parseBinaryFlag(input[9]);
+			Boolean isFlaggedFraud = parseBinaryFlag(input[10]);
 
 			return new Transaction(step, type, amount, origin, destination, isFraud, isFlaggedFraud);
 
