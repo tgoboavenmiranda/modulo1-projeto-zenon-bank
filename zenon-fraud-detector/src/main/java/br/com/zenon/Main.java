@@ -1,49 +1,54 @@
 package br.com.zenon;
 
 import java.util.List;
-import java.util.Map;
+import java.util.function.Function;
 
 import br.com.zenon.fraud.adapter.file.FileIOCsvReaderAdapter;
 import br.com.zenon.fraud.adapter.handler.StdErrErrorHandler;
 import br.com.zenon.fraud.adapter.mapper.TransactionMapper;
+import br.com.zenon.fraud.adapter.repository.TransactionListRepository;
+import br.com.zenon.fraud.adapter.repository.TransactionMapRepository;
 import br.com.zenon.fraud.domain.mapper.Mapper;
 import br.com.zenon.fraud.domain.model.Transaction;
-import br.com.zenon.fraud.domain.model.TransactionTypeEnum;
+import br.com.zenon.fraud.port.in.TransactionFindInPort;
 import br.com.zenon.fraud.port.in.TransactionLoadInPort;
 import br.com.zenon.fraud.port.out.DataReaderOutPort;
 import br.com.zenon.fraud.port.out.ErrorHandlerOutPort;
-import br.com.zenon.fraud.usecase.FraudAnalyzer;
+import br.com.zenon.fraud.port.out.TransactionOutRepository;
+import br.com.zenon.fraud.usecase.TransactionFind;
 import br.com.zenon.fraud.usecase.TransactionIngestor;
 
 public class Main {
 
-	private static final int LOAD_TRANSACTION_LIMIT = 50000;
+	private static final int LOAD_TRANSACTION_LIMIT = 100_000;
 
 	static void main() {
-		Mapper<String[], Transaction> mapper = new TransactionMapper();
-		DataReaderOutPort<String[]> reader = new FileIOCsvReaderAdapter("data/PS_20174392719_1491204439457_log.csv");
-		ErrorHandlerOutPort<String[]> errorHandler = new StdErrErrorHandler();
-		TransactionLoadInPort ingestor = new TransactionIngestor(reader, mapper, errorHandler);
-
+		TransactionLoadInPort ingestor = createTransactionIngestor();
 		List<Transaction> transactions = ingestor.ingest(LOAD_TRANSACTION_LIMIT);
-		FraudAnalyzer analyzer = new FraudAnalyzer(transactions);
 
-		long countFrauds = analyzer.countFraudTransactions();
-		IO.println(String.format("1. Total de Fraudes: %d", countFrauds));
+		List<Runnable> benchmarks = List.of(benchmark("LIST", transactions, TransactionListRepository::new),
+				benchmark("MAP", transactions, TransactionMapRepository::new));
 
-		var topThreeFrauds = analyzer.topFraudTransactions(3);
-		IO.println("2. Top 3 Fraudes de Maior Valor:");
-		topThreeFrauds.forEach(value -> IO.print(String.format("%.2f%n", value)));
+		benchmarks.forEach(Runnable::run);
+	}
 
-		var topFiveFraudCustomers = analyzer.topFraudOriginCustomers(5);
-		IO.println("3. Clientes Suspeitos:");
-		topFiveFraudCustomers.forEach(IO::println);
+	private static Runnable benchmark(String label, List<Transaction> transactions,
+			Function<List<Transaction>, TransactionOutRepository> repositoryFactory) {
+		return () -> {
+			System.out.println("\n=== " + label + " ===");
 
-		var totalFraudAmount = analyzer.totalFraudAmount();
-		IO.println("4. Prejuízo Total: " + totalFraudAmount);
+			TransactionFindInPort finder = new TransactionFind(repositoryFactory.apply(transactions));
 
-		List<Map.Entry<TransactionTypeEnum, Long>> fraudsByType = analyzer.fraudsByTypeSorted();
-		IO.println("5. Fraudes por Tipo:");
-		fraudsByType.forEach(entry -> IO.println(String.format("- %s: %d", entry.getKey(), entry.getValue())));
+			finder.benchmarkTransactionByCustomerName("C12345");
+			finder.benchmarkTransactionByCustomerName("C1231006815");
+		};
+	}
+
+	private static TransactionLoadInPort createTransactionIngestor() {
+		final Mapper<String[], Transaction> mapper = new TransactionMapper();
+		final DataReaderOutPort<String[]> reader = new FileIOCsvReaderAdapter(
+				"data/PS_20174392719_1491204439457_log.csv");
+		final ErrorHandlerOutPort<String[]> errorHandler = new StdErrErrorHandler();
+		return new TransactionIngestor(reader, mapper, errorHandler);
 	}
 }
