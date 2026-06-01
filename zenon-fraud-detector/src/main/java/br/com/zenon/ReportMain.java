@@ -14,7 +14,7 @@ public class ReportMain {
 	private static final int UNLIMITED = -1;
 
 	static void main() {
-		TransactionReportInPort report = createTransactionIngestor();
+		TransactionReportInPort report = createTransactionReport();
 		ReportResult reportResult = report.generate(UNLIMITED);
 		IO.println("""
 				    Total de linhas: %d
@@ -23,7 +23,7 @@ public class ReportMain {
 				""".formatted(reportResult.lines(), reportResult.frauds(), reportResult.total()));
 	}
 
-	private static TransactionReportInPort createTransactionIngestor() {
+	private static TransactionReportInPort createTransactionReport() {
 		final Mapper<String[], Transaction> mapper = new TransactionMapper();
 		final DataReaderOutPort<String[]> reader = new FileNIOReaderAdapter(
 				"data/PS_20174392719_1491204439457_log.csv");
