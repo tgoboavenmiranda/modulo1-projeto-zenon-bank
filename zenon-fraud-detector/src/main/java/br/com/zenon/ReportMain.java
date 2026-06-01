@@ -1,10 +1,15 @@
 package br.com.zenon;
 
+import java.text.NumberFormat;
+import java.util.Locale;
+
 import br.com.zenon.fraud.adapter.file.FileNIOReaderAdapter;
 import br.com.zenon.fraud.adapter.mapper.TransactionMapper;
 import br.com.zenon.fraud.domain.mapper.Mapper;
 import br.com.zenon.fraud.domain.model.ReportResult;
+import br.com.zenon.fraud.domain.model.SupportedLocale;
 import br.com.zenon.fraud.domain.model.Transaction;
+import br.com.zenon.fraud.domain.utility.ResourceBundleUtility;
 import br.com.zenon.fraud.port.in.TransactionReportInPort;
 import br.com.zenon.fraud.port.out.DataReaderOutPort;
 import br.com.zenon.fraud.usecase.TransactionReport;
@@ -13,14 +18,26 @@ public class ReportMain {
 
 	private static final int UNLIMITED = -1;
 
-	static void main() {
+	static void main(String[] args) {
 		TransactionReportInPort report = createTransactionReport();
+		SupportedLocale supportedLocale = SupportedLocale.from(args.length > 0 ? args[0] : null);
+		Locale locale = supportedLocale.getLocale();
+		NumberFormat integerFormat = NumberFormat.getIntegerInstance();
+		NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(locale);
+
 		ReportResult reportResult = report.generate(UNLIMITED);
+
+		String totalLinesLabel = ResourceBundleUtility.getMessage("report.label.total_lines", locale);
+		String totalFraudsLabel = ResourceBundleUtility.getMessage("report.label.total_frauds", locale);
+		String totalAmountLabel = ResourceBundleUtility.getMessage("report.label.total_value", locale);
+
 		IO.println("""
-				    Total de linhas: %d
-				    Total de fraudes: %d
-				    Valor total transacionado: %.2f
-				""".formatted(reportResult.lines(), reportResult.frauds(), reportResult.total()));
+				%s: %s
+				%s: %s
+				%s: %s
+				""".formatted(totalLinesLabel, integerFormat.format(reportResult.lines()), totalFraudsLabel,
+				integerFormat.format(reportResult.frauds()), totalAmountLabel,
+				currencyFormat.format(reportResult.total())));
 	}
 
 	private static TransactionReportInPort createTransactionReport() {
