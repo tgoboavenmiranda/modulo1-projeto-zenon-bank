@@ -3,7 +3,7 @@ package br.com.zenon;
 import java.util.List;
 import java.util.function.Function;
 
-import br.com.zenon.fraud.adapter.file.FileIOCsvReaderAdapter;
+import br.com.zenon.fraud.adapter.file.FileIOReaderAdapter;
 import br.com.zenon.fraud.adapter.handler.StdErrErrorHandler;
 import br.com.zenon.fraud.adapter.mapper.TransactionMapper;
 import br.com.zenon.fraud.adapter.repository.TransactionListRepository;
@@ -46,8 +46,7 @@ public class Main {
 
 	private static TransactionLoadInPort createTransactionIngestor() {
 		final Mapper<String[], Transaction> mapper = new TransactionMapper();
-		final DataReaderOutPort<String[]> reader = new FileIOCsvReaderAdapter(
-				"data/PS_20174392719_1491204439457_log.csv");
+		final DataReaderOutPort<String[]> reader = new FileIOReaderAdapter("data/PS_20174392719_1491204439457_log.csv");
 		final ErrorHandlerOutPort<String[]> errorHandler = new StdErrErrorHandler();
 		return new TransactionIngestor(reader, mapper, errorHandler);
 	}

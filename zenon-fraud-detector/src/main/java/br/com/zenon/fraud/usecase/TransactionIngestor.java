@@ -1,7 +1,8 @@
 package br.com.zenon.fraud.usecase;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 import br.com.zenon.fraud.domain.mapper.Mapper;
 import br.com.zenon.fraud.domain.model.Transaction;
@@ -23,20 +24,21 @@ public class TransactionIngestor implements TransactionLoadInPort {
 	}
 
 	@Override
-	public List<Transaction> ingest(Integer limit) {
+	public List<Transaction> ingest(int limit) {
 
-		List<Transaction> result = new ArrayList<>();
+		Stream<String[]> stream = fileReaderOutPort.read();
 
-		List<String[]> lines = fileReaderOutPort.read(limit);
+		if (limit > 0) {
+			stream = stream.limit(limit);
+		}
 
-		lines.forEach(line -> {
+		return stream.map(line -> {
 			try {
-				Transaction tx = mapper.map(line);
-				result.add(tx);
+				return mapper.map(line);
 			} catch (Exception e) {
 				errorHandler.handle(line, e);
+				return null;
 			}
-		});
-		return result;
+		}).filter(Objects::nonNull).toList();
 	}
 }

@@ -6,5 +6,5 @@ import br.com.zenon.fraud.domain.model.Transaction;
 
 public interface TransactionLoadInPort {
 
-	List<Transaction> ingest(Integer limit);
+	List<Transaction> ingest(int limit);
 }
