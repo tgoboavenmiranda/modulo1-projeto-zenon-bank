@@ -18,4 +18,14 @@ public class TransactionListRepository implements TransactionOutRepository {
 	public Optional<Transaction> findByCustomerName(String name) {
 		return transactions.stream().filter(transaction -> transaction.origin().name().equals(name)).findFirst();
 	}
+
+	@Override
+	public void save(Transaction transaction) {
+		transactions.add(transaction);
+	}
+
+	@Override
+	public int saveBatch(List<Transaction> transactions) {
+		return 0;
+	}
 }

@@ -22,4 +22,14 @@ public class TransactionMapRepository implements TransactionOutRepository {
 	public Optional<Transaction> findByCustomerName(String name) {
 		return Optional.ofNullable(transactions.get(name));
 	}
+
+	@Override
+	public void save(Transaction transaction) {
+		transactions.put(transaction.origin().name(), transaction);
+	}
+
+	@Override
+	public int saveBatch(List<Transaction> transactions) {
+		return 0;
+	}
 }

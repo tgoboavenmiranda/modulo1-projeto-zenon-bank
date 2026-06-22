@@ -2,6 +2,7 @@ package br.com.zenon;
 
 import java.text.NumberFormat;
 import java.util.Locale;
+import java.util.logging.Logger;
 
 import br.com.zenon.fraud.adapter.file.FileNIOReaderAdapter;
 import br.com.zenon.fraud.adapter.mapper.TransactionMapper;
@@ -17,6 +18,7 @@ import br.com.zenon.fraud.usecase.TransactionReport;
 public class ReportMain {
 
 	private static final int UNLIMITED = -1;
+	private static final Logger LOG = Logger.getLogger(ReportMain.class.getName());
 
 	static void main(String[] args) {
 		TransactionReportInPort report = createTransactionReport();
@@ -31,7 +33,7 @@ public class ReportMain {
 		String totalFraudsLabel = ResourceBundleUtility.getMessage("report.label.total_frauds", locale);
 		String totalAmountLabel = ResourceBundleUtility.getMessage("report.label.total_value", locale);
 
-		IO.println("""
+		LOG.info("""
 				%s: %s
 				%s: %s
 				%s: %s

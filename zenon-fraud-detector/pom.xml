@@ -11,7 +11,24 @@
     <maven.compiler.target>25</maven.compiler.target>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <spotless.version>3.5.1</spotless.version>
+    <mysql-connector-j.version>9.7.0</mysql-connector-j.version>
+    <hikari-cp.version>7.1.0</hikari-cp.version>
   </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.mysql</groupId>
+      <artifactId>mysql-connector-j</artifactId>
+      <version>${mysql-connector-j.version}</version>
+      <scope>compile</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>com.zaxxer</groupId>
+      <artifactId>HikariCP</artifactId>
+      <version>${hikari-cp.version}</version>
+    </dependency>
+  </dependencies>
 
   <build>
     <plugins>

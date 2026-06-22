@@ -2,6 +2,7 @@ package br.com.zenon;
 
 import java.util.List;
 import java.util.function.Function;
+import java.util.logging.Logger;
 
 import br.com.zenon.fraud.adapter.file.FileIOReaderAdapter;
 import br.com.zenon.fraud.adapter.handler.StdErrErrorHandler;
@@ -21,6 +22,7 @@ import br.com.zenon.fraud.usecase.TransactionIngestor;
 public class Main {
 
 	private static final int LOAD_TRANSACTION_LIMIT = 100_000;
+	private static final Logger LOG = Logger.getLogger(Main.class.getName());
 
 	static void main() {
 		TransactionLoadInPort ingestor = createTransactionIngestor();
@@ -35,7 +37,7 @@ public class Main {
 	private static Runnable benchmark(String label, List<Transaction> transactions,
 			Function<List<Transaction>, TransactionOutRepository> repositoryFactory) {
 		return () -> {
-			System.out.println("\n=== " + label + " ===");
+			LOG.info("\n=== " + label + " ===");
 
 			TransactionFindInPort finder = new TransactionFind(repositoryFactory.apply(transactions));
 
